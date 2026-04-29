@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Cloud Protection Framework{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        <p>Welcome, {{ user.first_name|default:user.username }}! Manage your security analysis here.</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <i class="bi bi-file-earmark-text" style="font-size: 2rem; color: var(--primary-color);"></i>
+                <h3 class="mt-3">{{ datasets_count }}</h3>
+                <p>Datasets Uploaded</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <i class="bi bi-graph-up" style="font-size: 2rem; color: var(--success-color);"></i>
+                <h3 class="mt-3">{% if latest_training %}{{ latest_training.accuracy|floatformat:1 }}%{% else %}0%{% endif %}</h3>
+                <p>Best Accuracy</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <i class="bi bi-crosshair" style="font-size: 2rem; color: var(--warning-color);"></i>
+                <h3 class="mt-3">{{ recent_predictions|length }}</h3>
+                <p>Recent Predictions</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <i class="bi bi-shield-check" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                <h3 class="mt-3">Active</h3>
+                <p>System Status</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Dataset Upload Section -->
+        <div class="col-lg-6">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-cloud-upload"></i> Upload Dataset
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'upload_dataset' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="id_filename" class="form-label">Dataset Name</label>
+                            <input type="text" class="form-control" id="id_filename" name="filename" required placeholder="e.g., Network Traffic Jan 2024">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_file" class="form-label">CSV File</label>
+                            <input type="file" class="form-control" id="id_file" name="file" accept=".csv" required>
+                            <small class="text-muted">Maximum 10MB. Required columns: protocol, packet_size, flow_duration, failed_logins, connection_count, bytes_transferred, is_encrypted, attack_type</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-upload"></i> Upload Dataset
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Section -->
+        <div class="col-lg-6">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-lightning-charge"></i> Predict Attack
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'predict' %}">
+                        {% csrf_token %}
+                        
+                        <div class="mb-2">
+                            <label for="id_protocol" class="form-label">Protocol</label>
+                            <select class="form-select" id="id_protocol" name="protocol" required>
+                                <option value="">Select Protocol</option>
+                                <option value="TCP">TCP</option>
+                                <option value="UDP">UDP</option>
+                                <option value="ICMP">ICMP</option>
+                                <option value="HTTP">HTTP</option>
+                                <option value="HTTPS">HTTPS</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="id_packet_size" class="form-label">Packet Size (bytes)</label>
+                            <input type="number" class="form-control" id="id_packet_size" name="packet_size" min="0" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="id_flow_duration" class="form-label">Flow Duration (seconds)</label>
+                            <input type="number" class="form-control" id="id_flow_duration" name="flow_duration" min="0" step="0.1" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="id_failed_logins" class="form-label">Failed Logins</label>
+                            <input type="number" class="form-control" id="id_failed_logins" name="failed_logins" min="0" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="id_connection_count" class="form-label">Connection Count</label>
+                            <input type="number" class="form-control" id="id_connection_count" name="connection_count" min="0" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="id_bytes_transferred" class="form-label">Bytes Transferred</label>
+                            <input type="number" class="form-control" id="id_bytes_transferred" name="bytes_transferred" min="0" step="0.1" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="id_is_encrypted" name="is_encrypted">
+                                <label class="form-check-label" for="id_is_encrypted">
+                                    Is Encrypted
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-crosshair"></i> Make Prediction
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datasets Table -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-table"></i> Your Datasets
+                </div>
+                <div class="card-body">
+                    {% if datasets %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Rows</th>
+                                        <th>Uploaded</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dataset in datasets %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ dataset.filename }}</strong>
+                                            </td>
+                                            <td>{{ dataset.rows_count }}</td>
+                                            <td>{{ dataset.uploaded_at|date:"M d, Y H:i" }}</td>
+                                            <td>
+                                                {% if dataset.is_processed %}
+                                                    <span class="badge badge-success">Processed</span>
+                                                {% else %}
+                                                    <span class="badge badge-warning">Pending</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <form method="post" action="{% url 'train_models' %}" style="display: inline;">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="dataset_id" value="{{ dataset.id }}">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="Train Models">
+                                                        <i class="bi bi-play-circle"></i> Train
+                                                    </button>
+                                                </form>
+                                                <a href="{% url 'delete_dataset' dataset.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this dataset?');" title="Delete">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">
+                            <i class="bi bi-inbox"></i> No datasets uploaded yet. Start by uploading a CSV file above.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Training & Predictions -->
+    {% if latest_training or recent_predictions %}
+        <div class="row g-4 mt-4">
+            {% if latest_training %}
+                <div class="col-lg-6">
+                    <div class="card border-0">
+                        <div class="card-header">
+                            <i class="bi bi-trophy"></i> Latest Training Results
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Accuracy</strong></td>
+                                    <td><span class="badge badge-success">{{ latest_training.accuracy|floatformat:1 }}%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Precision</strong></td>
+                                    <td>{{ latest_training.precision|floatformat:1 }}%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Recall</strong></td>
+                                    <td>{{ latest_training.recall|floatformat:1 }}%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>F1 Score</strong></td>
+                                    <td>{{ latest_training.f1_score|floatformat:1 }}%</td>
+                                </tr>
+                            </table>
+                            <a href="{% url 'results' latest_training.id %}" class="btn btn-primary w-100 mt-2">
+                                <i class="bi bi-bar-chart"></i> View Detailed Results
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if recent_predictions %}
+                <div class="col-lg-6">
+                    <div class="card border-0">
+                        <div class="card-header">
+                            <i class="bi bi-lightning-fill"></i> Recent Predictions
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                {% for pred in recent_predictions %}
+                                    <div class="list-group-item px-0 py-2">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <span class="badge badge-{% if pred.predicted_attack == 'Normal' %}success{% elif pred.predicted_attack == 'DDoS' %}danger{% else %}warning{% endif %}">
+                                                    {{ pred.predicted_attack }}
+                                                </span>
+                                                <small class="text-muted ms-2">{{ pred.created_at|date:"M d, H:i" }}</small>
+                                            </div>
+                                            <small class="text-muted">{{ pred.confidence|floatformat:1 }}%</small>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

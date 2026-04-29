@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - Cloud Protection Framework{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-person-plus"></i> Create Your Account</h1>
+        <p>Join our security community and start protecting your cloud infrastructure</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-person-check"></i> Registration Form
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="id_username" name="username" required>
+                            <small class="text-muted">150 characters or fewer. Letters, digits and @/./+/-/_ only.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="id_email" name="email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_first_name" class="form-label">First Name (Optional)</label>
+                            <input type="text" class="form-control" id="id_first_name" name="first_name">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_last_name" class="form-label">Last Name (Optional)</label>
+                            <input type="text" class="form-control" id="id_last_name" name="last_name">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_password1" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="id_password1" name="password1" required>
+                            <small class="text-muted d-block mt-2">
+                                <ul class="mb-0">
+                                    <li>At least 8 characters</li>
+                                    <li>Cannot be entirely numeric</li>
+                                </ul>
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_password2" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="id_password2" name="password2" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-check-circle"></i> Create Account
+                        </button>
+                    </form>
+
+                    <hr>
+
+                    <p class="text-center text-muted">
+                        Already have an account? 
+                        <a href="{% url 'login' %}" class="text-decoration-none">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

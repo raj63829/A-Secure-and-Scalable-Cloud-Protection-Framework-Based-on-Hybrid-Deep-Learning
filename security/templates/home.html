@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Cloud Protection Framework{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-shield-lock"></i> Cloud Protection Framework</h1>
+        <p>Secure and Scalable Cloud Protection Using Hybrid Deep Learning</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h2 class="mb-4">Advanced Network Attack Detection System</h2>
+            <p class="lead mb-4">
+                Leverage the power of machine learning and deep learning to detect and prevent sophisticated network attacks in real-time. 
+                Our hybrid framework combines multiple algorithms for maximum accuracy and reliability.
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <i class="bi bi-lightning-charge" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+                <h3 class="mt-3">4 Models</h3>
+                <p>Multi-algorithm approach for superior accuracy</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <i class="bi bi-graph-up" style="font-size: 2.5rem; color: var(--success-color);"></i>
+                <h3 class="mt-3">Real-time</h3>
+                <p>Instant attack detection and prediction</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <i class="bi bi-shield-check" style="font-size: 2.5rem; color: var(--warning-color);"></i>
+                <h3 class="mt-3">Secure</h3>
+                <p>Enterprise-grade security and encryption</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <i class="bi bi-gear" style="font-size: 2.5rem; color: var(--secondary-color);"></i>
+                <h3 class="mt-3">Scalable</h3>
+                <p>Handles high-volume network traffic</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-layers"></i> Detection Models
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <strong>Logistic Regression</strong>
+                            <p class="text-muted small">Fast, interpretable baseline model</p>
+                        </li>
+                        <li class="mb-3">
+                            <strong>Random Forest</strong>
+                            <p class="text-muted small">Ensemble method with feature importance</p>
+                        </li>
+                        <li class="mb-3">
+                            <strong>Support Vector Machine (SVM)</strong>
+                            <p class="text-muted small">Powerful non-linear classifier</p>
+                        </li>
+                        <li>
+                            <strong>K-Nearest Neighbors (KNN)</strong>
+                            <p class="text-muted small">Instance-based learning approach</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-bug"></i> Attack Types Detected
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <span class="badge badge-danger">DDoS</span>
+                            <p class="text-muted small mt-2">Distributed Denial of Service attacks</p>
+                        </li>
+                        <li class="mb-3">
+                            <span class="badge" style="background-color: var(--warning-color);">Brute Force</span>
+                            <p class="text-muted small mt-2">Password and credential attacks</p>
+                        </li>
+                        <li class="mb-3">
+                            <span class="badge" style="background-color: var(--primary-color);">Phishing</span>
+                            <p class="text-muted small mt-2">Deceptive network traffic patterns</p>
+                        </li>
+                        <li>
+                            <span class="badge badge-success">Normal</span>
+                            <p class="text-muted small mt-2">Legitimate network traffic</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto text-center">
+            <h3 class="mb-4">Get Started Today</h3>
+            <p class="mb-4">Upload your security dataset, train the models, and start detecting attacks in real-time.</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg me-3">
+                    <i class="bi bi-speedometer2"></i> Go to Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-3">
+                    <i class="bi bi-person-plus"></i> Sign Up
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

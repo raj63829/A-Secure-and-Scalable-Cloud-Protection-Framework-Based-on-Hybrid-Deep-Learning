@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Training Results - Cloud Protection Framework{% endblock %}
+
+{% block extra_css %}
+<style>
+    .metric-card {
+        text-align: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e0e8f0 100%);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .metric-label {
+        color: #666;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 400px;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-bar-chart"></i> Training Results</h1>
+        <p>Model Performance Analysis & Evaluation Metrics</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Overall Metrics -->
+    <div class="row mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-value">{{ training_result.accuracy|floatformat:1 }}%</div>
+                <div class="metric-label">Overall Accuracy</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-value">{{ training_result.precision|floatformat:1 }}%</div>
+                <div class="metric-label">Precision Score</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-value">{{ training_result.recall|floatformat:1 }}%</div>
+                <div class="metric-label">Recall Score</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-value">{{ training_result.f1_score|floatformat:1 }}%</div>
+                <div class="metric-label">F1 Score</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Comparison Chart -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-bar-chart"></i> Model Accuracy Comparison
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="modelComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metrics Comparison -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-graph-up"></i> Detailed Metrics by Model
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Accuracy</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1 Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for model_name, metrics in training_result.metrics_data.items %}
+                                    <tr>
+                                        <td><strong>{{ model_name }}</strong></td>
+                                        <td>{{ metrics.accuracy|floatformat:1 }}%</td>
+                                        <td>{{ metrics.precision|floatformat:1 }}%</td>
+                                        <td>{{ metrics.recall|floatformat:1 }}%</td>
+                                        <td><span class="badge badge-success">{{ metrics.f1|floatformat:1 }}%</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confusion Matrices -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header">
+                    <i class="bi bi-grid"></i> Confusion Matrices
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for model_name, cm_data in training_result.confusion_matrices.items %}
+                            <div class="col-md-6 col-lg-3 mb-4">
+                                <h6 class="text-center mb-3">{{ model_name }}</h6>
+                                <div style="overflow-x: auto;">
+                                    <table class="table table-sm table-bordered text-center">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th colspan="5">Predicted</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for row in cm_data %}
+                                                <tr>
+                                                    {% for cell in row %}
+                                                        <td class="{% if forloop.counter == forloop.parentloop.counter %}bg-light{% endif %}">{{ cell }}</td>
+                                                    {% endfor %}
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex gap-2">
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                    <i class="bi bi-speedometer2"></i> Back to Dashboard
+                </a>
+                <a href="{% url 'delete_training' training_result.id %}" class="btn btn-danger" onclick="return confirm('Delete this training result?');">
+                    <i class="bi bi-trash"></i> Delete Results
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modelComparisonData = {{ model_comparison|safe }};
+    console.log("Chart Data:", modelComparisonData);
+
+    const ctx = document.getElementById('modelComparisonChart');
+
+    if (!ctx) return;
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: modelComparisonData.models,
+            datasets: [{
+                label: 'Accuracy (%)',
+                data: modelComparisonData.accuracies,
+                backgroundColor: [
+                    'rgba(0, 102, 204, 0.8)',
+                    'rgba(6, 167, 125, 0.8)',
+                    'rgba(230, 57, 70, 0.8)',
+                    'rgba(247, 127, 0, 0.8)'
+                ],
+                borderWidth: 2,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+{% endblock %}
